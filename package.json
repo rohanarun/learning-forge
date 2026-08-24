@@ -1,6 +1,6 @@
 {
   "name": "@managed-oss/learning-forge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Evidence-bound lessons, attempts, rubrics, reviewed feedback, and durable credentials.",
   "type": "module",
   "license": "MIT",
