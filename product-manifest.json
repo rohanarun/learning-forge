@@ -1,0 +1,892 @@
+{
+  "schemaVersion": 1,
+  "release": {
+    "productVersion": "0.1.0",
+    "backendRelease": "v0.4.2",
+    "backendCommit": "20c4a704c77cbbbff1da995e1d91b937625a8aa4",
+    "backendSourceSnapshotSha256": "d0b7b1079d4924eb7369c788a979a707d45bb63470290e6ac33ee5662d78f69f",
+    "generatedAt": "2026-08-24T00:00:00.000Z",
+    "generator": "managed-oss-cloud/scripts/generate-product-repositories.mjs"
+  },
+  "product": {
+    "slug": "learning-forge",
+    "command": "learning-forge",
+    "mcpPrefix": "learning_forge",
+    "environmentPrefix": "LEARNING_FORGE",
+    "name": "Learning Forge",
+    "tagline": "Evidence-bound lessons, attempts, rubrics, reviewed feedback, and durable credentials.",
+    "repository": "https://github.com/rohanarun/learning-forge",
+    "license": "MIT",
+    "accent": "#f4bf57",
+    "accentDark": "#8f6714"
+  },
+  "module": {
+    "id": "learning",
+    "category": "Courses and skills",
+    "description": "Bind lessons, attempts, rubrics, feedback proposals, and credentials to explicit evidence and human-reviewed achievement rules.",
+    "minimumHostedPlan": "scale",
+    "resourceClass": "high",
+    "resourceRequirements": {
+      "class": "high",
+      "minimumCpuMillicores": 500,
+      "minimumMemoryMiB": 768,
+      "includedStorageGb": 12,
+      "recommendedWorkerConcurrency": 2
+    },
+    "recordTypes": [
+      "learning-course",
+      "learning-lesson",
+      "learning-enrollment",
+      "learning-rubric",
+      "learning-attempt",
+      "ai-proposal-request",
+      "learning-credential",
+      "additive-command-receipt"
+    ],
+    "aiCapabilities": [
+      "Rubric-grounded feedback proposals",
+      "Evidence-bound learning paths",
+      "Human-issued credentials"
+    ]
+  },
+  "backend": {
+    "defaultUrl": "https://cloud.getsupers.com",
+    "workspaceEndpoint": "/api/suite/workspace",
+    "actionEndpointPattern": "/api/suite/modules/learning/actions/{actionId}",
+    "authentication": "Bearer API token",
+    "databaseBoundary": "All shared database access and tenant isolation remain behind the managed-oss-cloud API."
+  },
+  "cleanRoom": {
+    "statement": "Original clean-room implementation of the courses and skills software category, designed and written independently.",
+    "sourceBoundary": "Public category behavior informed requirements; implementation and product identity are original."
+  },
+  "actions": [
+    {
+      "id": "course-create",
+      "moduleId": "learning",
+      "title": "Create outcome-based course",
+      "description": "Create a course with explicit audience, measurable outcome, and visibility.",
+      "operation": "command",
+      "recordType": "learning-course",
+      "requiredFields": [
+        "title",
+        "audience",
+        "outcome",
+        "visibility",
+        "idempotencyKey"
+      ],
+      "engine": "additive",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "title",
+          "audience",
+          "outcome",
+          "visibility",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "description": "Course title."
+          },
+          "audience": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Learner audience."
+          },
+          "outcome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Measurable learning outcome."
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "workspace",
+              "public-catalog"
+            ],
+            "description": "Visibility."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$",
+            "description": "A retry-safe key unique to this logical mutation."
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "title": "Secure releases",
+        "audience": "Release operators",
+        "outcome": "Run the approved release checklist",
+        "visibility": "workspace",
+        "idempotencyKey": "learning.course-create.example-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "learning_course_create",
+      "cliExample": "supersuite action learning course-create '{\"title\":\"Secure releases\",\"audience\":\"Release operators\",\"outcome\":\"Run the approved release checklist\",\"visibility\":\"workspace\",\"idempotencyKey\":\"learning.course-create.example-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": "none",
+      "idempotent": true,
+      "requiresApproval": false,
+      "supportsDryRun": false,
+      "minimumRole": "member",
+      "backendMcpToolName": "learning_course_create",
+      "productMcpToolName": "learning_forge_course_create",
+      "productCliExample": "learning-forge action course-create '{\"title\":\"Secure releases\",\"audience\":\"Release operators\",\"outcome\":\"Run the approved release checklist\",\"visibility\":\"workspace\",\"idempotencyKey\":\"learning.course-create.example-0001\"}'"
+    },
+    {
+      "id": "lesson-create",
+      "moduleId": "learning",
+      "title": "Create cited lesson",
+      "description": "Create a sequenced lesson with source record IDs from the shared workspace graph.",
+      "operation": "command",
+      "recordType": "learning-lesson",
+      "requiredFields": [
+        "courseId",
+        "title",
+        "content",
+        "sourceRecordIds",
+        "position",
+        "idempotencyKey"
+      ],
+      "engine": "additive",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "courseId",
+          "title",
+          "content",
+          "sourceRecordIds",
+          "position",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Course ID."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "description": "Lesson title."
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50000,
+            "description": "Human-authored lesson content."
+          },
+          "sourceRecordIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "Tenant-owned record IDs selected as evidence."
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "One-based lesson position."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$",
+            "description": "A retry-safe key unique to this logical mutation."
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "courseId": "00000000-0000-4000-8000-000000000100",
+        "title": "Preflight",
+        "content": "Review every release gate.",
+        "sourceRecordIds": [
+          "00000000-0000-4000-8000-000000000101"
+        ],
+        "position": 1,
+        "idempotencyKey": "learning.lesson-create.example-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "learning_lesson_create",
+      "cliExample": "supersuite action learning lesson-create '{\"courseId\":\"00000000-0000-4000-8000-000000000100\",\"title\":\"Preflight\",\"content\":\"Review every release gate.\",\"sourceRecordIds\":[\"00000000-0000-4000-8000-000000000101\"],\"position\":1,\"idempotencyKey\":\"learning.lesson-create.example-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": "none",
+      "idempotent": true,
+      "requiresApproval": false,
+      "supportsDryRun": false,
+      "minimumRole": "member",
+      "backendMcpToolName": "learning_lesson_create",
+      "productMcpToolName": "learning_forge_lesson_create",
+      "productCliExample": "learning-forge action lesson-create '{\"courseId\":\"00000000-0000-4000-8000-000000000100\",\"title\":\"Preflight\",\"content\":\"Review every release gate.\",\"sourceRecordIds\":[\"00000000-0000-4000-8000-000000000101\"],\"position\":1,\"idempotencyKey\":\"learning.lesson-create.example-0001\"}'"
+    },
+    {
+      "id": "learner-enroll",
+      "moduleId": "learning",
+      "title": "Enroll learner",
+      "description": "Enroll one workspace learner with an attributed enrollment reason.",
+      "operation": "command",
+      "recordType": "learning-enrollment",
+      "requiredFields": [
+        "courseId",
+        "learnerRef",
+        "reason",
+        "idempotencyKey"
+      ],
+      "engine": "additive",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "courseId",
+          "learnerRef",
+          "reason",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Course ID."
+          },
+          "learnerRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Workspace learner identity."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Enrollment reason."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$",
+            "description": "A retry-safe key unique to this logical mutation."
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "courseId": "00000000-0000-4000-8000-000000000100",
+        "learnerRef": "user-owner-0001",
+        "reason": "Release role onboarding",
+        "idempotencyKey": "learning.learner-enroll.example-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "learning_learner_enroll",
+      "cliExample": "supersuite action learning learner-enroll '{\"courseId\":\"00000000-0000-4000-8000-000000000100\",\"learnerRef\":\"user-owner-0001\",\"reason\":\"Release role onboarding\",\"idempotencyKey\":\"learning.learner-enroll.example-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": "none",
+      "idempotent": true,
+      "requiresApproval": false,
+      "supportsDryRun": false,
+      "minimumRole": "member",
+      "backendMcpToolName": "learning_learner_enroll",
+      "productMcpToolName": "learning_forge_learner_enroll",
+      "productCliExample": "learning-forge action learner-enroll '{\"courseId\":\"00000000-0000-4000-8000-000000000100\",\"learnerRef\":\"user-owner-0001\",\"reason\":\"Release role onboarding\",\"idempotencyKey\":\"learning.learner-enroll.example-0001\"}'"
+    },
+    {
+      "id": "rubric-create",
+      "moduleId": "learning",
+      "title": "Create assessment rubric",
+      "description": "Create explicit criteria and passing score before attempts are evaluated.",
+      "operation": "command",
+      "recordType": "learning-rubric",
+      "requiredFields": [
+        "courseId",
+        "name",
+        "criteria",
+        "passingScore",
+        "idempotencyKey"
+      ],
+      "engine": "additive",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "courseId",
+          "name",
+          "criteria",
+          "passingScore",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Course ID."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "Rubric name."
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 100,
+            "description": "Weighted criterion objects."
+          },
+          "passingScore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Passing score from zero to 100."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$",
+            "description": "A retry-safe key unique to this logical mutation."
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "courseId": "00000000-0000-4000-8000-000000000100",
+        "name": "Release assessment",
+        "criteria": [
+          {
+            "key": "preflight",
+            "weight": 100
+          }
+        ],
+        "passingScore": 80,
+        "idempotencyKey": "learning.rubric-create.example-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "learning_rubric_create",
+      "cliExample": "supersuite action learning rubric-create '{\"courseId\":\"00000000-0000-4000-8000-000000000100\",\"name\":\"Release assessment\",\"criteria\":[{\"key\":\"preflight\",\"weight\":100}],\"passingScore\":80,\"idempotencyKey\":\"learning.rubric-create.example-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": "none",
+      "idempotent": true,
+      "requiresApproval": false,
+      "supportsDryRun": false,
+      "minimumRole": "member",
+      "backendMcpToolName": "learning_rubric_create",
+      "productMcpToolName": "learning_forge_rubric_create",
+      "productCliExample": "learning-forge action rubric-create '{\"courseId\":\"00000000-0000-4000-8000-000000000100\",\"name\":\"Release assessment\",\"criteria\":[{\"key\":\"preflight\",\"weight\":100}],\"passingScore\":80,\"idempotencyKey\":\"learning.rubric-create.example-0001\"}'"
+    },
+    {
+      "id": "attempt-record",
+      "moduleId": "learning",
+      "title": "Record assessment attempt",
+      "description": "Record submitted evidence and deterministic score against one rubric; it does not issue a credential.",
+      "operation": "command",
+      "recordType": "learning-attempt",
+      "requiredFields": [
+        "enrollmentId",
+        "rubricId",
+        "score",
+        "evidenceIds",
+        "idempotencyKey"
+      ],
+      "engine": "additive",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "enrollmentId",
+          "rubricId",
+          "score",
+          "evidenceIds",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Enrollment ID."
+          },
+          "rubricId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Rubric ID."
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Human or deterministic score."
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "Tenant-owned record IDs selected as evidence."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$",
+            "description": "A retry-safe key unique to this logical mutation."
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "enrollmentId": "00000000-0000-4000-8000-000000000100",
+        "rubricId": "00000000-0000-4000-8000-000000000101",
+        "score": 90,
+        "evidenceIds": [
+          "00000000-0000-4000-8000-000000000101"
+        ],
+        "idempotencyKey": "learning.attempt-record.example-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "learning_attempt_record",
+      "cliExample": "supersuite action learning attempt-record '{\"enrollmentId\":\"00000000-0000-4000-8000-000000000100\",\"rubricId\":\"00000000-0000-4000-8000-000000000101\",\"score\":90,\"evidenceIds\":[\"00000000-0000-4000-8000-000000000101\"],\"idempotencyKey\":\"learning.attempt-record.example-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": "none",
+      "idempotent": true,
+      "requiresApproval": false,
+      "supportsDryRun": false,
+      "minimumRole": "member",
+      "backendMcpToolName": "learning_attempt_record",
+      "productMcpToolName": "learning_forge_attempt_record",
+      "productCliExample": "learning-forge action attempt-record '{\"enrollmentId\":\"00000000-0000-4000-8000-000000000100\",\"rubricId\":\"00000000-0000-4000-8000-000000000101\",\"score\":90,\"evidenceIds\":[\"00000000-0000-4000-8000-000000000101\"],\"idempotencyKey\":\"learning.attempt-record.example-0001\"}'"
+    },
+    {
+      "id": "feedback-propose",
+      "moduleId": "learning",
+      "title": "Queue rubric-grounded feedback",
+      "description": "Queue cited learner feedback; it cannot alter scores, progress, or credentials.",
+      "operation": "ai",
+      "recordType": "ai-proposal-request",
+      "requiredFields": [
+        "attemptId",
+        "goal",
+        "evidenceIds",
+        "idempotencyKey",
+        "dryRun"
+      ],
+      "engine": "additive",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "attemptId",
+          "goal",
+          "evidenceIds",
+          "idempotencyKey",
+          "dryRun"
+        ],
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Attempt ID."
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "Feedback objective."
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "Tenant-owned record IDs selected as evidence."
+          },
+          "modelId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Optional expected workspace-configured model identifier. When omitted, the trusted workspace policy is used; never a credential."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$",
+            "description": "A retry-safe key unique to this logical mutation."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "When true, validate and return a preview without persisting or performing the effect."
+          },
+          "approval": {
+            "type": "object",
+            "description": "Attributed human approval of the exact requested effect.",
+            "required": [
+              "approved",
+              "approvedBy",
+              "approvedAt",
+              "decisionId",
+              "reason"
+            ],
+            "properties": {
+              "approved": {
+                "const": true
+              },
+              "approvedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "decisionId": {
+                "type": "string",
+                "minLength": 16,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "attemptId": "00000000-0000-4000-8000-000000000100",
+        "goal": "Propose feedback tied to rubric evidence.",
+        "evidenceIds": [
+          "00000000-0000-4000-8000-000000000101"
+        ],
+        "idempotencyKey": "learning.feedback-propose.example-0001",
+        "dryRun": true
+      },
+      "requiredScope": "ai",
+      "mcpToolName": "learning_feedback_propose",
+      "cliExample": "supersuite action learning feedback-propose '{\"attemptId\":\"00000000-0000-4000-8000-000000000100\",\"goal\":\"Propose feedback tied to rubric evidence.\",\"evidenceIds\":[\"00000000-0000-4000-8000-000000000101\"],\"idempotencyKey\":\"learning.feedback-propose.example-0001\",\"dryRun\":true}'",
+      "risk": "high",
+      "destructive": false,
+      "externalEffect": "model",
+      "idempotent": true,
+      "requiresApproval": true,
+      "supportsDryRun": true,
+      "minimumRole": "admin",
+      "backendMcpToolName": "learning_feedback_propose",
+      "productMcpToolName": "learning_forge_feedback_propose",
+      "productCliExample": "learning-forge action feedback-propose '{\"attemptId\":\"00000000-0000-4000-8000-000000000100\",\"goal\":\"Propose feedback tied to rubric evidence.\",\"evidenceIds\":[\"00000000-0000-4000-8000-000000000101\"],\"idempotencyKey\":\"learning.feedback-propose.example-0001\",\"dryRun\":true}'"
+    },
+    {
+      "id": "path-propose",
+      "moduleId": "learning",
+      "title": "Queue adaptive learning path",
+      "description": "Queue a cited sequence proposal; it cannot enroll learners or reorder a course itself.",
+      "operation": "ai",
+      "recordType": "ai-proposal-request",
+      "requiredFields": [
+        "enrollmentId",
+        "goal",
+        "evidenceIds",
+        "idempotencyKey",
+        "dryRun"
+      ],
+      "engine": "additive",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "enrollmentId",
+          "goal",
+          "evidenceIds",
+          "idempotencyKey",
+          "dryRun"
+        ],
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Enrollment ID."
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "description": "Desired learning outcome."
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 500,
+            "description": "Tenant-owned record IDs selected as evidence."
+          },
+          "modelId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Optional expected workspace-configured model identifier. When omitted, the trusted workspace policy is used; never a credential."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$",
+            "description": "A retry-safe key unique to this logical mutation."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "When true, validate and return a preview without persisting or performing the effect."
+          },
+          "approval": {
+            "type": "object",
+            "description": "Attributed human approval of the exact requested effect.",
+            "required": [
+              "approved",
+              "approvedBy",
+              "approvedAt",
+              "decisionId",
+              "reason"
+            ],
+            "properties": {
+              "approved": {
+                "const": true
+              },
+              "approvedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "decisionId": {
+                "type": "string",
+                "minLength": 16,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "enrollmentId": "00000000-0000-4000-8000-000000000100",
+        "goal": "Propose the smallest evidence-based next lesson.",
+        "evidenceIds": [
+          "00000000-0000-4000-8000-000000000101"
+        ],
+        "idempotencyKey": "learning.path-propose.example-0001",
+        "dryRun": true
+      },
+      "requiredScope": "ai",
+      "mcpToolName": "learning_path_propose",
+      "cliExample": "supersuite action learning path-propose '{\"enrollmentId\":\"00000000-0000-4000-8000-000000000100\",\"goal\":\"Propose the smallest evidence-based next lesson.\",\"evidenceIds\":[\"00000000-0000-4000-8000-000000000101\"],\"idempotencyKey\":\"learning.path-propose.example-0001\",\"dryRun\":true}'",
+      "risk": "high",
+      "destructive": false,
+      "externalEffect": "model",
+      "idempotent": true,
+      "requiresApproval": true,
+      "supportsDryRun": true,
+      "minimumRole": "admin",
+      "backendMcpToolName": "learning_path_propose",
+      "productMcpToolName": "learning_forge_path_propose",
+      "productCliExample": "learning-forge action path-propose '{\"enrollmentId\":\"00000000-0000-4000-8000-000000000100\",\"goal\":\"Propose the smallest evidence-based next lesson.\",\"evidenceIds\":[\"00000000-0000-4000-8000-000000000101\"],\"idempotencyKey\":\"learning.path-propose.example-0001\",\"dryRun\":true}'"
+    },
+    {
+      "id": "credential-preview",
+      "moduleId": "learning",
+      "title": "Preview credential eligibility",
+      "description": "Deterministically evaluate attempt evidence and return an exact preview hash without issuing anything.",
+      "operation": "read",
+      "recordType": "learning-credential",
+      "requiredFields": [
+        "enrollmentId",
+        "attemptId"
+      ],
+      "engine": "additive",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "enrollmentId",
+          "attemptId"
+        ],
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Enrollment ID."
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Attempt ID."
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "enrollmentId": "00000000-0000-4000-8000-000000000100",
+        "attemptId": "00000000-0000-4000-8000-000000000101"
+      },
+      "requiredScope": "read",
+      "mcpToolName": "learning_credential_preview",
+      "cliExample": "supersuite action learning credential-preview '{\"enrollmentId\":\"00000000-0000-4000-8000-000000000100\",\"attemptId\":\"00000000-0000-4000-8000-000000000101\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": "none",
+      "idempotent": false,
+      "requiresApproval": false,
+      "supportsDryRun": false,
+      "minimumRole": "viewer",
+      "backendMcpToolName": "learning_credential_preview",
+      "productMcpToolName": "learning_forge_credential_preview",
+      "productCliExample": "learning-forge action credential-preview '{\"enrollmentId\":\"00000000-0000-4000-8000-000000000100\",\"attemptId\":\"00000000-0000-4000-8000-000000000101\"}'"
+    },
+    {
+      "id": "credential-issue",
+      "moduleId": "learning",
+      "title": "Issue approved credential",
+      "description": "Issue the exact eligible credential after attributed approval of the preview.",
+      "operation": "command",
+      "recordType": "learning-credential",
+      "requiredFields": [
+        "enrollmentId",
+        "attemptId",
+        "previewHash",
+        "idempotencyKey",
+        "dryRun"
+      ],
+      "engine": "additive",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "enrollmentId",
+          "attemptId",
+          "previewHash",
+          "idempotencyKey",
+          "dryRun"
+        ],
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Enrollment ID."
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Attempt ID."
+          },
+          "previewHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Exact eligibility preview hash."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$",
+            "description": "A retry-safe key unique to this logical mutation."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "When true, validate and return a preview without persisting or performing the effect."
+          },
+          "approval": {
+            "type": "object",
+            "description": "Attributed human approval of the exact requested effect.",
+            "required": [
+              "approved",
+              "approvedBy",
+              "approvedAt",
+              "decisionId",
+              "reason"
+            ],
+            "properties": {
+              "approved": {
+                "const": true
+              },
+              "approvedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "decisionId": {
+                "type": "string",
+                "minLength": 16,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "enrollmentId": "00000000-0000-4000-8000-000000000100",
+        "attemptId": "00000000-0000-4000-8000-000000000101",
+        "previewHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "idempotencyKey": "learning.credential-issue.example-0001",
+        "dryRun": true
+      },
+      "requiredScope": "write",
+      "mcpToolName": "learning_credential_issue",
+      "cliExample": "supersuite action learning credential-issue '{\"enrollmentId\":\"00000000-0000-4000-8000-000000000100\",\"attemptId\":\"00000000-0000-4000-8000-000000000101\",\"previewHash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"idempotencyKey\":\"learning.credential-issue.example-0001\",\"dryRun\":true}'",
+      "risk": "critical",
+      "destructive": false,
+      "externalEffect": "credential",
+      "idempotent": true,
+      "requiresApproval": true,
+      "supportsDryRun": true,
+      "minimumRole": "admin",
+      "backendMcpToolName": "learning_credential_issue",
+      "productMcpToolName": "learning_forge_credential_issue",
+      "productCliExample": "learning-forge action credential-issue '{\"enrollmentId\":\"00000000-0000-4000-8000-000000000100\",\"attemptId\":\"00000000-0000-4000-8000-000000000101\",\"previewHash\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"idempotencyKey\":\"learning.credential-issue.example-0001\",\"dryRun\":true}'"
+    }
+  ]
+}

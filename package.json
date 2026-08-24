@@ -1,0 +1,36 @@
+{
+  "name": "@managed-oss/learning-forge",
+  "version": "0.1.0",
+  "description": "Evidence-bound lessons, attempts, rubrics, reviewed feedback, and durable credentials.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rohanarun/learning-forge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rohanarun/learning-forge/issues"
+  },
+  "homepage": "https://github.com/rohanarun/learning-forge#readme",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "bin": {
+    "learning-forge": "src/cli.mjs",
+    "learning-forge-mcp": "src/mcp.mjs"
+  },
+  "files": [
+    "src",
+    "web",
+    "product-manifest.json",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "Dockerfile"
+  ],
+  "scripts": {
+    "start": "node src/web-server.mjs",
+    "test": "node --test --test-concurrency=1",
+    "verify": "node scripts/verify-manifest.mjs && node --test --test-concurrency=1"
+  }
+}
