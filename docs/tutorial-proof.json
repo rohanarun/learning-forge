@@ -1,0 +1,169 @@
+{
+  "schema": "managed-oss-functional-tutorial.v1",
+  "product": {
+    "slug": "learning-forge",
+    "name": "Learning Forge",
+    "moduleId": "learning",
+    "version": "0.3.1",
+    "manifestSha256": "41e947326045549a4f709e4dada42c143aa4b462709a0e83876084b55952ee8e"
+  },
+  "backend": {
+    "release": "v0.4.4",
+    "commit": "148abce99b91d8b9fdc8aa41c3f0eba283796db4"
+  },
+  "testedAt": "2026-08-25T21:56:33.608Z",
+  "browser": {
+    "engine": "Chromium",
+    "version": "151.0.7922.174",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "functionalProof": {
+    "action": {
+      "id": "course-create",
+      "title": "Create outcome-based course",
+      "httpStatus": 200
+    },
+    "record": {
+      "id": "9fac8a62-c5f9-430f-8bb5-53f4141dee1a",
+      "recordType": "learning-course",
+      "title": "Learning Forge functional tutorial",
+      "state": "draft"
+    },
+    "detail": {
+      "httpStatus": 200,
+      "matched": true
+    },
+    "assertions": [
+      "browser-authenticated-real-backend",
+      "guided-form-submitted",
+      "action-http-200",
+      "durable-record-returned",
+      "record-detail-http-200",
+      "exact-record-reopened-in-ui"
+    ]
+  },
+  "timeline": [
+    {
+      "stepId": "overview",
+      "observedLabel": "Meet Learning Forge",
+      "observedFact": "Open the real Learning Forge workspace and identify its core workflow.",
+      "startMs": 0,
+      "endMs": 2250
+    },
+    {
+      "stepId": "connect",
+      "observedLabel": "Connect the workspace",
+      "observedFact": "Authenticate this browser to the isolated shared backend and load durable records.",
+      "startMs": 2250,
+      "endMs": 5375
+    },
+    {
+      "stepId": "configure",
+      "observedLabel": "Create outcome-based course",
+      "observedFact": "Complete the guided, contract-validated form for the product's primary workflow.",
+      "startMs": 5375,
+      "endMs": 8000
+    },
+    {
+      "stepId": "execute",
+      "observedLabel": "Run the real workflow",
+      "observedFact": "Submit the action to the shared backend and require a successful durable result.",
+      "startMs": 8000,
+      "endMs": 10375
+    },
+    {
+      "stepId": "inspect",
+      "observedLabel": "Inspect the saved record",
+      "observedFact": "Search the product record view and reopen the exact record returned by the workflow.",
+      "startMs": 10375,
+      "endMs": 17000
+    }
+  ],
+  "explanation": {
+    "title": "Creating an Outcome-Based Course in Learning Forge",
+    "summary": "Step-by-step walkthrough demonstrating how to connect your workspace, configure course outcome fields, execute the workflow, and inspect the resulting durable record in Learning Forge.",
+    "cues": [
+      {
+        "stepId": "overview",
+        "startMs": 0,
+        "endMs": 2250,
+        "label": "Meet Learning Forge",
+        "subtitle": "Open the Learning Forge workspace overview and identify available operations."
+      },
+      {
+        "stepId": "connect",
+        "startMs": 2250,
+        "endMs": 5375,
+        "label": "Connect the workspace",
+        "subtitle": "Authenticate the browser session and confirm workspace connection status."
+      },
+      {
+        "stepId": "configure",
+        "startMs": 5375,
+        "endMs": 8000,
+        "label": "Create outcome-based course",
+        "subtitle": "Open the course creation form and enter required title, audience, and outcome details."
+      },
+      {
+        "stepId": "execute",
+        "startMs": 8000,
+        "endMs": 10375,
+        "label": "Run the real workflow",
+        "subtitle": "Submit the course creation command and verify successful completion."
+      },
+      {
+        "stepId": "inspect",
+        "startMs": 10375,
+        "endMs": 17000,
+        "label": "Inspect the saved record",
+        "subtitle": "Open the Records section to view the saved course payload and attributes."
+      }
+    ],
+    "generation": {
+      "provider": "OpenRouter",
+      "model": "google/gemini-3.7-flash",
+      "requestedModel": "google/gemini-3.7-flash",
+      "responseModel": "google/gemini-3.7-flash",
+      "responseId": "gen-1787694989-eKxpBuMzCswW80LELn7T",
+      "responseCreatedAt": "2026-08-25T21:56:29.000Z",
+      "input": {
+        "rawVideoSha256": "94d4932b431dcdf695432c0964fa4ca5e850ba5264c2355122e3c4f1d004de08",
+        "workflowFactsSha256": "e27b7813c447a7e8fc8e052098fa7e740fcadcb5523fb03b5e5b84e870be660a"
+      },
+      "usage": {
+        "promptTokens": 1563,
+        "completionTokens": 567,
+        "totalTokens": 2130
+      }
+    }
+  },
+  "video": {
+    "raw": {
+      "sha256": "94d4932b431dcdf695432c0964fa4ca5e850ba5264c2355122e3c4f1d004de08",
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 17,
+      "sizeBytes": 393246
+    },
+    "final": {
+      "file": "docs/tutorial.mp4",
+      "sha256": "f59e1d30b9a4eae3090782f9d04575e21ae921a8cc4a4aa706690c63c5b9429a",
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 17,
+      "sizeBytes": 415132
+    },
+    "subtitles": {
+      "file": "docs/tutorial.srt",
+      "sha256": "3607945eafdc150cce7fcc4b4dab5adf09ceef3eb237999521980eaee25e043b",
+      "format": "SubRip"
+    },
+    "overlaysBurnedIn": true,
+    "silent": true
+  }
+}

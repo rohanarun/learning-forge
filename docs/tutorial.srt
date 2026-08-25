@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:02,250
+Open the Learning Forge workspace overview and identify available operations.
+
+2
+00:00:02,250 --> 00:00:05,375
+Authenticate the browser session and confirm workspace connection status.
+
+3
+00:00:05,375 --> 00:00:08,000
+Open the course creation form and enter required title, audience, and outcome details.
+
+4
+00:00:08,000 --> 00:00:10,375
+Submit the course creation command and verify successful completion.
+
+5
+00:00:10,375 --> 00:00:17,000
+Open the Records section to view the saved course payload and attributes.
