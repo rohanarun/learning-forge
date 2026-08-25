@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "release": {
-    "productVersion": "0.1.1",
+    "productVersion": "0.2.0",
     "backendRelease": "v0.4.2",
     "backendCommit": "20c4a704c77cbbbff1da995e1d91b937625a8aa4",
     "backendSourceSnapshotSha256": "d0b7b1079d4924eb7369c788a979a707d45bb63470290e6ac33ee5662d78f69f",
@@ -59,6 +59,182 @@
   "cleanRoom": {
     "statement": "Original clean-room implementation of the courses and skills software category, designed and written independently.",
     "sourceBoundary": "Public category behavior informed requirements; implementation and product identity are original."
+  },
+  "experience": {
+    "releaseBoundary": "Complete for every typed action declared by this product manifest; it does not claim feature parity with unrelated third-party products.",
+    "headline": "Evidence-bound lessons",
+    "primaryActionId": "course-create",
+    "quickActionIds": [
+      "course-create",
+      "lesson-create",
+      "learner-enroll",
+      "rubric-create"
+    ],
+    "navigation": [
+      "Overview",
+      "Records",
+      "Workflows",
+      "AI assistance",
+      "Settings"
+    ],
+    "workflowGroups": [
+      {
+        "name": "Create and capture",
+        "actionIds": [
+          "course-create",
+          "lesson-create",
+          "learner-enroll",
+          "rubric-create",
+          "attempt-record",
+          "credential-issue"
+        ]
+      },
+      {
+        "name": "Review and approve",
+        "actionIds": [
+          "credential-preview"
+        ]
+      },
+      {
+        "name": "AI assistance",
+        "actionIds": [
+          "feedback-propose",
+          "path-propose"
+        ]
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Typed actions",
+        "value": 9
+      },
+      {
+        "label": "Record types",
+        "value": 8
+      },
+      {
+        "label": "AI workflows",
+        "value": 2
+      },
+      {
+        "label": "Review gates",
+        "value": 1
+      }
+    ],
+    "sampleRecords": [
+      {
+        "id": "demo-learning-01",
+        "moduleId": "learning",
+        "recordType": "learning-course",
+        "title": "Learning Course Launch",
+        "state": "active",
+        "createdAt": "2026-08-18T13:30:00.000Z",
+        "updatedAt": "2026-08-25T13:15:00.000Z",
+        "data": {
+          "owner": "Operations",
+          "evidenceStatus": "verified",
+          "nextStep": "Create outcome-based course"
+        }
+      },
+      {
+        "id": "demo-learning-02",
+        "moduleId": "learning",
+        "recordType": "learning-lesson",
+        "title": "Learning Lesson Operations",
+        "state": "in review",
+        "createdAt": "2026-08-19T13:30:00.000Z",
+        "updatedAt": "2026-08-25T12:15:00.000Z",
+        "data": {
+          "owner": "Product",
+          "evidenceStatus": "current",
+          "nextStep": "Create cited lesson"
+        }
+      },
+      {
+        "id": "demo-learning-03",
+        "moduleId": "learning",
+        "recordType": "learning-enrollment",
+        "title": "Learning Enrollment Evidence",
+        "state": "ready",
+        "createdAt": "2026-08-20T13:30:00.000Z",
+        "updatedAt": "2026-08-25T11:15:00.000Z",
+        "data": {
+          "owner": "Operations",
+          "evidenceStatus": "current",
+          "nextStep": "Enroll learner"
+        }
+      },
+      {
+        "id": "demo-learning-04",
+        "moduleId": "learning",
+        "recordType": "learning-rubric",
+        "title": "Learning Rubric Review",
+        "state": "scheduled",
+        "createdAt": "2026-08-21T13:30:00.000Z",
+        "updatedAt": "2026-08-25T10:15:00.000Z",
+        "data": {
+          "owner": "Product",
+          "evidenceStatus": "verified",
+          "nextStep": "Create assessment rubric"
+        }
+      },
+      {
+        "id": "demo-learning-05",
+        "moduleId": "learning",
+        "recordType": "learning-attempt",
+        "title": "Learning Attempt Pilot",
+        "state": "draft",
+        "createdAt": "2026-08-22T13:30:00.000Z",
+        "updatedAt": "2026-08-25T09:15:00.000Z",
+        "data": {
+          "owner": "Operations",
+          "evidenceStatus": "current",
+          "nextStep": "Record assessment attempt"
+        }
+      },
+      {
+        "id": "demo-learning-06",
+        "moduleId": "learning",
+        "recordType": "ai-proposal-request",
+        "title": "Ai Proposal Request Archive",
+        "state": "complete",
+        "createdAt": "2026-08-23T13:30:00.000Z",
+        "updatedAt": "2026-08-25T08:15:00.000Z",
+        "data": {
+          "owner": "Product",
+          "evidenceStatus": "current",
+          "nextStep": "Queue rubric-grounded feedback"
+        }
+      },
+      {
+        "id": "demo-learning-07",
+        "moduleId": "learning",
+        "recordType": "learning-credential",
+        "title": "Learning Credential Launch",
+        "state": "active",
+        "createdAt": "2026-08-24T13:30:00.000Z",
+        "updatedAt": "2026-08-25T07:15:00.000Z",
+        "data": {
+          "owner": "Operations",
+          "evidenceStatus": "verified",
+          "nextStep": "Queue adaptive learning path"
+        }
+      },
+      {
+        "id": "demo-learning-08",
+        "moduleId": "learning",
+        "recordType": "additive-command-receipt",
+        "title": "Additive Command Receipt Operations",
+        "state": "in review",
+        "createdAt": "2026-08-25T13:30:00.000Z",
+        "updatedAt": "2026-08-25T06:15:00.000Z",
+        "data": {
+          "owner": "Product",
+          "evidenceStatus": "current",
+          "nextStep": "Preview credential eligibility"
+        }
+      }
+    ]
   },
   "actions": [
     {
